@@ -1,0 +1,400 @@
+/* sticky-notes — styles
+   ---------------------------------------------------------------------------
+   Built with Tailwind, shipped as plain CSS. Nothing here reaches outside the
+   board: every rule hangs off `.sticky-notes`, Tailwind's own variables are
+   moved onto it at build time (vite.config.ts), and there is no page-wide
+   reset. Pages that use Tailwind themselves get the same class names with
+   the same meaning, resolved against the board's values inside it.
+
+   Theme it by setting any --sn-* variable on :root or on .sticky-notes. */
+
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./";
+
+/* === Tokens ============================================================== */
+
+.sticky-notes {
+  /* What a page may set. */
+  --background:  var(--sn-background, #f7f5f4);   /* the page the notes lie on */
+  --card:        var(--sn-surface, #ffffff);       /* a white note, menus       */
+  --foreground:  var(--sn-text, #21211f);
+  --muted-foreground: var(--sn-text-muted, #666564);
+  --ink-quiet:   var(--sn-text-quiet, #9a9896);    /* times, counts, icons      */
+  --primary:     var(--sn-accent, #d97706);        /* ticks, stars, links       */
+  --border:      var(--sn-border, #e7e9e6);
+  --font-text:   var(--sn-font, "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif);
+
+  /* Derived. */
+  --card-foreground:      var(--foreground);
+  --popover:              var(--card);
+  --popover-foreground:   var(--foreground);
+  --primary-foreground:   #ffffff;
+  --primary-pressed:      color-mix(in srgb, var(--primary) 88%, black);
+  --secondary:            var(--card);
+  --secondary-foreground: var(--foreground);
+  --muted:                color-mix(in srgb, var(--foreground) 5%, var(--background));
+  --accent:               var(--muted);
+  --accent-foreground:    var(--foreground);
+  --destructive:          #c4442f;
+  --destructive-foreground: #ffffff;
+  --input:                var(--border);
+  --border-strong:        color-mix(in srgb, var(--foreground) 10%, var(--border));
+  --keyline:              color-mix(in srgb, var(--ink-quiet) 75%, var(--card));
+  --rule:                 color-mix(in srgb, var(--foreground) 4%, var(--card));
+  --ring:                 color-mix(in srgb, var(--primary) 50%, transparent);
+  --status-done:          #1d9b57;
+  --brand-fill:           linear-gradient(90deg, var(--primary), var(--primary));
+  --highlight-inset:      inset 0 2px 2px rgb(255 255 255 / 0.5);
+
+  /* Shadows, tinted a little with the accent so they sit warm on the page. */
+  --tint-a: color-mix(in srgb, var(--primary) 5%, transparent);
+  --tint-b: color-mix(in srgb, var(--primary) 7%, transparent);
+  --tint-c: color-mix(in srgb, var(--primary) 16%, transparent);
+  --tint-d: color-mix(in srgb, var(--primary) 20%, transparent);
+  --shadow-card:     0 1px 2px var(--tint-a), 0 1px 1px rgb(33 33 31 / 0.03);
+  --shadow-lifted:   0 2px 4px var(--tint-a), 0 8px 16px var(--tint-b);
+  --shadow-note-up:  0 2px 4px rgb(33 33 31 / 0.06), 0 16px 28px var(--tint-c);
+  --lift-brand:      0 1px 2px var(--tint-d), 0 2px 6px -1px var(--tint-d);
+  --lift-brand-up:   0 1px 2px var(--tint-d), 0 4px 10px -2px var(--tint-d);
+  --lift-neutral:    0 1px 2px rgb(33 33 31 / 0.05), 0 2px 6px -1px rgb(33 33 31 / 0.05);
+  --lift-neutral-up: 0 1px 2px rgb(33 33 31 / 0.05), 0 4px 10px -2px rgb(33 33 31 / 0.08);
+
+  /* Motion: one curve for nearly everything, fast out of the gate with a
+     long tail, and one that overshoots, for putting a thing down. */
+  --ease-out-soft: cubic-bezier(.2, .7, .3, 1);
+  --ease-settle:   cubic-bezier(.34, 1.9, .5, 1);
+  --dur-tap:    120ms;
+  --dur-card:   200ms;
+  --dur-drawer: 260ms;
+}
+
+/* === Paper ================================================================
+   Yellow is the default, and is what says "sticky note" before a word is
+   read. Four more are as soft. Each carries its glue strip (band), edge,
+   quiet ink and a dot deep enough to tell the five apart. */
+
+.sticky-notes,
+.sticky-notes [data-paper="yellow"] {
+  --paper:      #fcf0b6;
+  --paper-band: #f8e7a0;
+  --paper-edge: rgb(120 96 20 / 0.12);
+  --paper-ink:  rgb(90 74 30 / 0.55);
+  --paper-text: #21211f;
+  --paper-dot:  #eccf4f;
+}
+.sticky-notes [data-paper="pink"] {
+  --paper:      #f8e3dc;
+  --paper-band: #f1d4ca;
+  --paper-edge: rgb(130 60 40 / 0.12);
+  --paper-ink:  rgb(110 56 40 / 0.55);
+  --paper-dot:  #e4a492;
+}
+.sticky-notes [data-paper="blue"] {
+  --paper:      #e2e8ec;
+  --paper-band: #d5dde3;
+  --paper-edge: rgb(50 70 90 / 0.12);
+  --paper-ink:  rgb(44 60 78 / 0.55);
+  --paper-dot:  #9db2c4;
+}
+.sticky-notes [data-paper="green"] {
+  --paper:      #e5ead6;
+  --paper-band: #d9e0c7;
+  --paper-edge: rgb(70 90 40 / 0.12);
+  --paper-ink:  rgb(62 78 40 / 0.55);
+  --paper-dot:  #aabb88;
+}
+.sticky-notes [data-paper="lilac"] {
+  --paper:      #ece2ea;
+  --paper-band: #e2d5df;
+  --paper-edge: rgb(100 60 90 / 0.12);
+  --paper-ink:  rgb(88 56 80 / 0.55);
+  --paper-dot:  #bfa3b8;
+}
+
+@theme inline {
+  --font-sans: var(--font-text);
+
+  --color-background:             var(--background);
+  --color-foreground:             var(--foreground);
+  --color-card:                   var(--card);
+  --color-card-foreground:        var(--card-foreground);
+  --color-popover:                var(--popover);
+  --color-popover-foreground:     var(--popover-foreground);
+  --color-primary:                var(--primary);
+  --color-primary-foreground:     var(--primary-foreground);
+  --color-secondary:              var(--secondary);
+  --color-secondary-foreground:   var(--secondary-foreground);
+  --color-muted:                  var(--muted);
+  --color-muted-foreground:       var(--muted-foreground);
+  --color-accent:                 var(--accent);
+  --color-accent-foreground:      var(--accent-foreground);
+  --color-destructive:            var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border:                 var(--border);
+  --color-border-strong:          var(--border-strong);
+  --color-input:                  var(--input);
+  --color-ring:                   var(--ring);
+  --color-ink-quiet:              var(--ink-quiet);
+  --color-keyline:                var(--keyline);
+  --color-rule:                   var(--rule);
+  --color-status-done:            var(--status-done);
+  --color-paper:                  var(--paper);
+  --color-paper-band:             var(--paper-band);
+  --color-paper-ink:              var(--paper-ink);
+  --color-paper-text:             var(--paper-text);
+  --ease-out-soft:                var(--ease-out-soft);
+  --ease-settle:                  var(--ease-settle);
+
+  --leading-tight-x: 1.3;
+  --leading-body:    1.5;
+  /* Notes read a step larger and looser than a page usually does, the way
+     paper does: 15px on 1.6, and their titles 17px. */
+  --text-note:       15px;
+  --text-note-title: 17px;
+  --leading-note:    1.6;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  --spacing: 4px;
+}
+
+/* === Base =================================================================
+   A reset for the board's own elements only, so it looks the same on a page
+   with no reset, Tailwind's, or another. */
+
+@layer base {
+  .sticky-notes {
+    font-family: var(--font-text);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    text-align: left;
+  }
+  .sticky-notes :where(*, ::before, ::after) {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid var(--border);
+    outline-color: var(--ring);
+  }
+  .sticky-notes :where(h1, h2, h3, h4, h5, h6) { font-size: inherit; font-weight: inherit; }
+  .sticky-notes :where(a) { color: inherit; text-decoration: inherit; }
+  .sticky-notes :where(ol, ul, menu) { list-style: none; }
+  .sticky-notes :where(img, svg, video, canvas) { display: block; vertical-align: middle; }
+  .sticky-notes :where(button, input, select, optgroup, textarea) {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  .sticky-notes :where(button) { appearance: button; }
+  .sticky-notes :where(textarea) { resize: vertical; }
+  .sticky-notes :where(input, textarea)::placeholder { opacity: 1; color: color-mix(in srgb, currentColor 50%, transparent); }
+  .sticky-notes :where([hidden]:not([hidden="until-found"])) { display: none !important; }
+
+  /* Pointer on anything that acts when clicked; the I-beam only over words
+     that become a field when clicked; the arrow everywhere else. */
+  .sticky-notes :where(button:not(:disabled), a[href], [role="button"], [role="checkbox"],
+      [role="menuitem"], [role="menuitemradio"], [role="option"], label[for]) {
+    cursor: pointer;
+  }
+}
+
+/* === Motion ===============================================================
+   Every motion is a flourish on a state the board already shows in words
+   and marks, so under reduced motion it simply stops. */
+
+@keyframes sn-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes sn-fade { from { opacity: 0; } }
+.sticky-notes .sn-anim-rise, .sticky-notes.sn-anim-rise { animation: sn-rise var(--dur-card) var(--ease-out-soft) both; }
+.sticky-notes .sn-anim-fade, .sticky-notes.sn-anim-fade { animation: sn-fade var(--dur-drawer) var(--ease-out-soft) both; }
+
+/* Ticking: the box gives under the press and the check draws itself on;
+   the strike runs along the words from the first letter. The strike is a
+   background line rather than line-through, which cannot grow. */
+@keyframes sn-box-in {
+  0%   { transform: scale(0.8); }
+  60%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes sn-draw { from { stroke-dashoffset: 24; } }
+.sticky-notes .sn-anim-box-on { animation: sn-box-in var(--dur-card) var(--ease-out-soft) both; }
+.sticky-notes .sn-anim-box-on path { stroke-dasharray: 24; animation: sn-draw var(--dur-card) var(--ease-out-soft) 20ms both; }
+.sticky-notes .sn-anim-check-draw path { stroke-dasharray: 24; animation: sn-draw 420ms var(--ease-out-soft) 120ms both; }
+
+.sticky-notes .sn-strike {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 55%;
+  background-size: 0% 1px;
+  transition: background-size var(--dur-card) var(--ease-out-soft), color var(--dur-tap);
+}
+.sticky-notes .sn-strike[data-on] { background-size: 100% 1px; }
+.sticky-notes .sn-strike-quiet { background-image: linear-gradient(var(--keyline), var(--keyline)); }
+
+/* A list's box. Under the pointer a soft disc grows behind it, its edge
+   darkens and a faint check shows what a click will do; it gives under the
+   press. Ticked, it fills with the accent for the moment of the tick, and
+   among the checked it settles to a quiet outline, so a long done list never
+   reads as a wall of colour. */
+.sticky-notes .sn-tick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--keyline);
+  color: transparent;
+  outline: none;
+  transition:
+    border-color var(--dur-tap), background-color var(--dur-tap), color var(--dur-tap),
+    scale var(--dur-tap) var(--ease-out-soft);
+}
+.sticky-notes .sn-tick svg { width: 13px; height: 13px; }
+.sticky-notes .sn-tick::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  opacity: 0;
+  scale: 0.5;
+  pointer-events: none;
+  transition: opacity var(--dur-tap), scale var(--dur-card) var(--ease-out-soft);
+}
+.sticky-notes .sn-tick::after { content: ""; position: absolute; inset: -8px; }
+@media (hover: hover) {
+  .sticky-notes .sn-tick:not(:disabled):hover { border-color: color-mix(in srgb, var(--foreground) 55%, transparent); }
+  .sticky-notes .sn-tick:not(:disabled):hover::before { opacity: 1; scale: 1; }
+  .sticky-notes .sn-tick[data-state="unchecked"]:not(:disabled):hover { color: color-mix(in srgb, var(--foreground) 28%, transparent); }
+}
+.sticky-notes .sn-tick:not(:disabled):active { scale: 0.86; }
+.sticky-notes .sn-tick:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); }
+.sticky-notes .sn-tick[data-state="checked"] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.sticky-notes .sn-tick[data-state="checked"][data-settled] { background: transparent; border-color: var(--keyline); color: var(--ink-quiet); }
+.sticky-notes .sn-tick:disabled { opacity: 0.5; }
+
+/* A row leaving its list: its height closes and it fades, so the rows under
+   it rise into its place instead of jumping. */
+.sticky-notes .sn-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 200ms cubic-bezier(.4, 0, .2, 1), opacity 160ms var(--ease-out-soft);
+}
+.sticky-notes .sn-fold > * { min-height: 0; transition: padding-block 200ms cubic-bezier(.4, 0, .2, 1); }
+.sticky-notes .sn-fold[data-gone] { grid-template-rows: 0fr; opacity: 0; }
+.sticky-notes .sn-fold[data-gone] > * { overflow: hidden; padding-block: 0; }
+
+/* The Archive count takes a note that flew into it with a small bump. */
+@keyframes sn-bump {
+  0%, 100% { transform: translateY(0); }
+  40%      { transform: translateY(-3px); }
+}
+@keyframes sn-take {
+  0%, 100% { transform: scale(1); }
+  40%      { transform: scale(1.12); }
+}
+.sticky-notes .sn-anim-bump { animation: sn-bump 360ms var(--ease-settle); }
+.sticky-notes .sn-anim-take { animation: sn-take 380ms var(--ease-settle); }
+
+/* A starred item: the star pops in with a turn, a ring opens from it and
+   six sparks fly out and fade, in the accent colour. */
+.sticky-notes .sn-star-fx { position: relative; display: grid; place-items: center; }
+.sticky-notes .sn-star-fx::before,
+.sticky-notes .sn-star-fx::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+.sticky-notes .sn-star-fx::before {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.sticky-notes .sn-star-fx::after {
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  box-shadow:
+    0 -12px 0 currentColor, 10.4px -6px 0 currentColor, 10.4px 6px 0 currentColor,
+    0 12px 0 currentColor, -10.4px 6px 0 currentColor, -10.4px -6px 0 currentColor;
+}
+@keyframes sn-star-pop {
+  0%   { transform: scale(0.3) rotate(-30deg); }
+  60%  { transform: scale(1.3) rotate(8deg); }
+  100% { transform: none; }
+}
+@keyframes sn-star-ring {
+  0%   { opacity: 0.7; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+@keyframes sn-star-sparks {
+  0%   { opacity: 1; transform: scale(0.4) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.35) rotate(20deg); }
+}
+.sticky-notes .sn-anim-star svg     { animation: sn-star-pop 420ms var(--ease-settle) both; }
+.sticky-notes .sn-anim-star::before { animation: sn-star-ring 420ms var(--ease-out-soft) both; }
+.sticky-notes .sn-anim-star::after  { animation: sn-star-sparks 520ms var(--ease-out-soft) 60ms both; }
+
+/* A coloured note peels its lower corner under the pointer. */
+.sticky-notes .sn-paper-fold::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 0;
+  height: 0;
+  border-top-left-radius: 4px;
+  border-bottom-right-radius: 8px;
+  background: linear-gradient(315deg, var(--background) 50%, var(--paper-band) 50%);
+  box-shadow: -1px -1px 2px rgb(0 0 0 / 0.06);
+  transition: width var(--dur-card) var(--ease-out-soft), height var(--dur-card) var(--ease-out-soft);
+  pointer-events: none;
+}
+.sticky-notes .sn-paper-fold:hover::after { width: 16px; height: 16px; }
+
+/* A note opening out of its card and going back into it. The box grows
+   between the two places while what is in it crossfades at its own size,
+   so the words never stretch. */
+::view-transition-group(.sn-note) {
+  animation-duration: var(--dur-drawer, 260ms);
+  animation-timing-function: cubic-bezier(.2, .7, .3, 1);
+}
+::view-transition-image-pair(.sn-note) {
+  overflow: hidden;
+  border-radius: 12px;
+}
+::view-transition-old(.sn-note),
+::view-transition-new(.sn-note) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-notes .sn-anim-rise, .sticky-notes .sn-anim-fade, .sticky-notes.sn-anim-rise, .sticky-notes.sn-anim-fade,
+  .sticky-notes .sn-anim-box-on, .sticky-notes .sn-anim-box-on path, .sticky-notes .sn-anim-check-draw path,
+  .sticky-notes .sn-anim-bump, .sticky-notes .sn-anim-take,
+  .sticky-notes .sn-anim-star svg, .sticky-notes .sn-anim-star::before, .sticky-notes .sn-anim-star::after { animation: none; }
+  .sticky-notes .sn-paper-fold::after, .sticky-notes .sn-strike,
+  .sticky-notes .sn-tick, .sticky-notes .sn-tick::before, .sticky-notes .sn-fold { transition: none; }
+}
