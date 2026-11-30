@@ -7,7 +7,7 @@ A board of sticky notes for React. Drop it into any app and get notes and checkl
 ## Install
 
 ```bash
-npm install github:nadav-scotty/sticky-notes
+npm install github:nadavpapay/sticky-notes
 ```
 
 It needs React 18 or newer.
